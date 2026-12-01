@@ -170,19 +170,60 @@ h2 {
     font-size: var(--fs-h2);
 }
 
-/* Форма фільтра: мобільний - поля стовпчиком на всю ширину */
-#filter form {
+/* Кнопки-фільтри категорій (практикум 8): ряд «таблеток» з переносом */
+.filters {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
-#filter form label {
+.filter-btn {
+    min-height: 44px;
+    padding: 8px 18px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.filter-btn:hover,
+.filter-btn:focus {
+    border-color: var(--color-dark);
+}
+
+/* Активний фільтр - темна «таблетка» (клас перемикає скрипт) */
+.filter-btn.is-active {
+    color: var(--color-on-dark);
+    background-color: var(--color-dark);
+    border-color: var(--color-dark);
+}
+
+/* Форма додавання події: мобільний - поля стовпчиком на всю ширину */
+#add-event form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background-color: var(--color-surface);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(28, 31, 38, 0.10);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field label {
     font-weight: 600;
 }
 
-#filter form input,
-#filter form select {
+.field input,
+.field select {
     min-height: 44px;
     padding: 8px 12px;
     font: inherit;
@@ -192,9 +233,22 @@ h2 {
     background-color: var(--color-surface);
 }
 
-#filter form button {
+/* Поле з помилкою: червона рамка після того, як користувач почав вводити */
+.field input.is-invalid {
+    border-color: #b42318;
+}
+
+/* Текст помилки під полем (заповнює скрипт) */
+.field-error {
+    min-height: 1.4em;
+    margin: 0;
+    font-size: var(--fs-small);
+    color: #b42318;              /* 6.6:1 на білому */
+}
+
+#add-event form button {
+    align-self: flex-start;
     min-height: 44px;
-    margin-top: 8px;
     padding: 8px 24px;
     font: inherit;
     font-family: var(--font-heading);
@@ -206,8 +260,8 @@ h2 {
     cursor: pointer;
 }
 
-#filter form button:hover,
-#filter form button:focus {
+#add-event form button:hover,
+#add-event form button:focus {
     background-color: var(--color-accent-hover);
 }
 
@@ -258,7 +312,7 @@ h2 {
     border-radius: 6px;
 }
 
-.card p:last-child {
+.card p:last-child:not(.card__date) {
     margin: 0;
     color: var(--color-muted);
 }
@@ -351,17 +405,18 @@ footer p {
         padding: 44px 24px 40px;
     }
 
-    /* форма фільтра - в рядок з переносом */
-    #filter form {
+    /* форма додавання - поля в рядок з переносом */
+    #add-event form {
         flex-direction: row;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 12px;
+        align-items: flex-start;
+        gap: 12px 16px;
     }
 
-    #filter form button {
-        margin-top: 0;
+    .field {
+        flex: 1 1 200px;
     }
+
 
     /* картки - 2 колонки */
     .cards {

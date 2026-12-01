@@ -25,23 +25,47 @@
     <!-- Сітка макета: main і aside поруч на десктопі -->
     <div class="layout">
         <main>
-            <!-- Тематичний розділ: фільтр (не повторюється, тому section) -->
+            <!-- Тематичний розділ: фільтр (не повторюється, тому section).
+                 Практикум 8: кнопки-фільтри категорій, один обробник click на контейнері (делегування) -->
             <section id="filter">
-                <h2>Фільтр за датою та категорією</h2>
-                <form>
-                    <label for="filter-date">Дата</label>
-                    <input type="date" id="filter-date" name="date">
+                <h2>Фільтр за категорією</h2>
+                <div class="filters" id="category-filters">
+                    <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">Усі події</button>
+                    <button type="button" class="filter-btn" data-category="concert" aria-pressed="false">Концерти</button>
+                    <button type="button" class="filter-btn" data-category="theatre" aria-pressed="false">Вистави</button>
+                    <button type="button" class="filter-btn" data-category="exhibition" aria-pressed="false">Виставки</button>
+                    <button type="button" class="filter-btn" data-category="festival" aria-pressed="false">Фестивалі</button>
+                </div>
+            </section>
 
-                    <label for="filter-category">Категорія</label>
-                    <select id="filter-category" name="category">
-                        <option value="all">Усі події</option>
-                        <option value="concert">Концерти</option>
-                        <option value="theatre">Вистави</option>
-                        <option value="exhibition">Виставки</option>
-                        <option value="festival">Фестивалі</option>
-                    </select>
+            <!-- Практикум 8: форма додавання нової події (обробляє скрипт, без перезавантаження) -->
+            <section id="add-event">
+                <h2>Додати подію</h2>
+                <form id="add-event-form">
+                    <div class="field">
+                        <label for="event-title">Назва події</label>
+                        <input type="text" id="event-title" name="title" required pattern=".{3,}"
+                               placeholder="Наприклад: Різдвяний ярмарок" aria-describedby="title-error">
+                        <p class="field-error" id="title-error" aria-live="polite"></p>
+                    </div>
 
-                    <button type="submit">Показати</button>
+                    <div class="field">
+                        <label for="event-category">Категорія</label>
+                        <select id="event-category" name="category" required>
+                            <option value="" disabled selected>Оберіть категорію</option>
+                            <option value="concert">Концерт</option>
+                            <option value="theatre">Вистава</option>
+                            <option value="exhibition">Виставка</option>
+                            <option value="festival">Фестиваль</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="event-date">Дата</label>
+                        <input type="date" id="event-date" name="date" required>
+                    </div>
+
+                    <button type="submit">Додати подію</button>
                 </form>
             </section>
 
