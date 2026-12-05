@@ -18,6 +18,7 @@
         <h1>Афіша подій міста</h1>
         <nav>
             <a href="#events">Події</a>
+            <a href="#holidays">Свята</a>
             <a href="#selected-event">Обрана подія</a>
         </nav>
     </header>
@@ -110,6 +111,20 @@
                         <p>Майстер-класи, вироби ремісників і вулична музика.</p>
                     </article>
                 </div>
+            </section>
+
+            <!-- Практикум 9: офіційні свята із зовнішнього API Nager.Date (fetch).
+                 Картки генерує та сама функція рендеру, що й для подій -->
+            <section id="holidays">
+                <h2>Офіційні свята 2026</h2>
+                <div class="api-toolbar">
+                    <button type="button" id="holidays-reload" class="reload-btn">Оновити</button>
+                    <p id="holidays-count" class="api-count" aria-live="polite"></p>
+                </div>
+                <!-- Стан завантаження і помилка: показує й ховає скрипт -->
+                <p id="holidays-loading" class="api-loading" hidden>Завантаження свят…</p>
+                <p id="holidays-error" class="api-error" role="alert" hidden></p>
+                <div class="cards" id="holidays-list"></div>
             </section>
         </main>
 

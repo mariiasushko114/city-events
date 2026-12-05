@@ -30,6 +30,7 @@
     --cat-theatre:     #a61e4d;  /* 7.2:1 */
     --cat-exhibition:  #0b7285;  /* 5.6:1 */
     --cat-festival:    #4b7a0a;  /* 5.1:1 */
+    --cat-holiday:     #1d4ed8;  /* 6.7:1 - офіційні свята з API (практикум 9) */
 
     /* Дата події */
     --color-date:      #8a3a0c;  /* 7.0:1 на --color-date-bg */
@@ -335,18 +336,75 @@ h2 {
 .badge--theatre    { background-color: var(--cat-theatre); }
 .badge--exhibition { background-color: var(--cat-exhibition); }
 .badge--festival   { background-color: var(--cat-festival); }
+.badge--holiday    { background-color: var(--cat-holiday); }
 
 /* Верхня смуга картки - того ж кольору, що й бейдж категорії */
 .card--concert    { border-top-color: var(--cat-concert); }
 .card--theatre    { border-top-color: var(--cat-theatre); }
 .card--exhibition { border-top-color: var(--cat-exhibition); }
 .card--festival   { border-top-color: var(--cat-festival); }
+.card--holiday    { border-top-color: var(--cat-holiday); }
 
 /* Лічильник подій над сіткою (оновлює скрипт) */
 #events-count {
     margin: -8px 0 16px;
     color: var(--color-muted);
     font-weight: 600;
+}
+
+/* Практикум 9: блок свят з API - кнопка «Оновити», стан завантаження, помилка */
+.api-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+}
+
+.api-count {
+    margin: 0;
+    color: var(--color-muted);
+    font-weight: 600;
+}
+
+.reload-btn {
+    min-height: 44px;
+    padding: 8px 24px;
+    font: inherit;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-on-dark);
+    background-color: var(--color-dark);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.reload-btn:hover,
+.reload-btn:focus {
+    color: var(--color-dark);
+    background-color: var(--color-accent);
+}
+
+/* Під час запиту кнопка заблокована (disabled ставить скрипт) */
+.reload-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.api-loading {
+    margin: 0 0 16px;
+    font-style: italic;
+    color: var(--color-muted);
+}
+
+.api-error {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    color: #b42318;              /* 5.9:1 на світло-рожевому */
+    background-color: #fdecea;
+    border-left: 4px solid #b42318;
+    border-radius: 6px;
 }
 
 /* ---------- 5. Aside «Деталі обраної події» ---------- */

@@ -11,13 +11,17 @@
 - блок деталей обраної події;
 - підвал.
 
+## Зовнішнє API (практикум 9)
+Блок «Офіційні свята 2026» завантажує дані з [Nager.Date](https://date.nager.at)
+(`/api/v3/PublicHolidays/2026/UA`, без ключа). Перевірка відповіді 404: відкрити сторінку з `?country=XX`.
+
 ## Структура проєкту
 ```
 city-events/
 ├── index.html
 ├── css/style.css
 ├── js/app.js
-├── assets/img/
+├── assets/img/        (ілюстрації категорій, зокрема holiday.svg)
 ├── .gitignore
 └── README.md
 ```

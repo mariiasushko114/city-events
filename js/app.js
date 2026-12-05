@@ -2,8 +2,16 @@
 // Практикум 6: основи JavaScript - змінні, умови, цикли, функції (вивід у консоль).
 // Практикум 7: маніпуляція DOM - картки подій генеруються з масиву events.
 // Практикум 8: обробка подій - форма додавання події з валідацією, фільтр-кнопки категорій.
+// Практикум 9: клієнт для зовнішнього API - офіційні свята з Nager.Date (fetch, async/await).
 
 console.log('app.js підключено');
+
+// Практикум 9, крок 3: адреса API в окремих константах на початку файлу.
+// Nager.Date Public Holidays (https://date.nager.at) - без ключа, CORS дозволено.
+// Код країни можна підмінити параметром сторінки ?country=XX - так перевіряємо відповідь 404
+const HOLIDAYS_YEAR = 2026;
+const COUNTRY_CODE = new URLSearchParams(location.search).get('country') ?? 'UA';
+const HOLIDAYS_API_URL = `https://date.nager.at/api/v3/PublicHolidays/${HOLIDAYS_YEAR}/${COUNTRY_CODE}`;
 
 // Практикум 7, крок 2: прибираємо статичні картки-заглушки з практикуму 2
 // (у HTML вони лишилися як орієнтир структури картки)
@@ -84,7 +92,8 @@ const categoryLabels = {
     concert: 'Концерт',
     theatre: 'Вистава',
     exhibition: 'Виставка',
-    festival: 'Фестиваль'
+    festival: 'Фестиваль',
+    holiday: 'Свято'          // практикум 9: офіційні свята з API
 };
 
 // Перетворює рядок '2026-12-04' на '4 грудня' (T00:00 - щоб дата читалась у місцевому часі)
@@ -93,9 +102,12 @@ const formatDate = isoDate =>
 
 // Рендер списку подій: очищує контейнер і для кожної події створює картку
 // <article class="card card--категорія" data-category="…"> з ілюстрацією,
-// бейджем категорії (p), назвою (h3) і датою (p.card__date), після чого додає її в #events-list
-function renderEvents(list) {
-    listContainer.innerHTML = '';
+// бейджем категорії (p), назвою (h3), датою (p.card__date) і, якщо є, описом (p),
+// після чого додає її в контейнер.
+// Практикум 9: контейнер став параметром (за замовчуванням #events-list),
+// щоб тією ж функцією виводити і свята з API в #holidays-list
+function renderEvents(list, container = listContainer) {
+    container.innerHTML = '';
 
     list.forEach(event => {
         const card = document.createElement('article');
@@ -139,7 +151,15 @@ function renderEvents(list) {
         date.append(time);
 
         card.append(category, title, date);
-        listContainer.append(card);                      // крок 7: всередині циклу
+
+        // p - опис (практикум 9: англійська назва свята з поля name відповіді API)
+        if (event.description) {
+            const description = document.createElement('p');
+            description.textContent = event.description;
+            card.append(description);
+        }
+
+        container.append(card);                          // крок 7: всередині циклу
     });
 }
 
@@ -250,3 +270,93 @@ form.addEventListener('submit', e => {
 
 // Перший рендер при завантаженні сторінки (практикум 7, крок 8-9)
 updateList();
+
+// ===================== Практикум 9: клієнт для API (fetch) =====================
+
+const holidaysContainer = document.querySelector('#holidays-list');
+const holidaysLoading = document.querySelector('#holidays-loading');
+const holidaysError = document.querySelector('#holidays-error');
+const holidaysCount = document.querySelector('#holidays-count');
+const reloadButton = document.querySelector('#holidays-reload');
+
+// Крок 6: зіставлення полів API з формою об'єкта події з практикуму 6-8
+// { date, localName, name, ... } → { title, category, date, description }
+function holidayToEvent(holiday) {
+    return {
+        title: holiday.localName,      // назва українською
+        category: 'holiday',
+        date: holiday.date,            // уже у форматі YYYY-MM-DD
+        description: holiday.name      // назва англійською
+    };
+}
+
+// Крок 7: стан завантаження - текст «Завантаження свят…» і заблокована кнопка
+function setHolidaysLoading(isLoading) {
+    holidaysLoading.hidden = !isLoading;
+    reloadButton.disabled = isLoading;
+}
+
+// Крок 8: зрозуміле повідомлення для користувача (порожній рядок - сховати)
+function showHolidaysError(message) {
+    holidaysError.textContent = message;
+    holidaysError.hidden = message === '';
+}
+
+// Текст помилки залежить від її типу:
+// error.status є лише у винятку, який ми кинули самі після перевірки response.ok
+function getErrorMessage(error) {
+    if (error.status === 404) {
+        return 'Дані про події не знайдено';
+    }
+    if (error.status) {
+        return 'Сервіс свят тимчасово недоступний. Спробуйте пізніше.';
+    }
+    // fetch відхилив Promise (немає мережі) або відповідь не є коректним JSON
+    return 'Не вдалося завантажити свята. Перевірте підключення до інтернету й натисніть «Оновити».';
+}
+
+// Завантажує офіційні свята країни з Nager.Date і виводить їх картками.
+// API: https://date.nager.at/api/v3/PublicHolidays/{рік}/{код країни}
+// Відповідь: масив об'єктів { date, localName, name, countryCode, ... }
+async function loadHolidays() {
+    showHolidaysError('');
+    holidaysCount.textContent = '';
+    setHolidaysLoading(true);                            // крок 7: до await fetch
+
+    try {
+        const response = await fetch(HOLIDAYS_API_URL);  // крок 3
+
+        // Крок 4: fetch не вважає 404/500 помилкою - перевіряємо статус самі
+        if (!response.ok) {
+            const error = new Error(`Nager.Date відповів кодом ${response.status}`);
+            error.status = response.status;
+            throw error;
+        }
+
+        const data = await response.json();              // крок 5
+        console.log('Відповідь Nager.Date:', data);
+
+        if (!Array.isArray(data)) {
+            throw new Error('Неочікуваний формат відповіді: очікувався масив');
+        }
+
+        // Крок 6: та сама функція рендеру з практикуму 7, інший контейнер
+        renderEvents(data.map(holidayToEvent), holidaysContainer);
+        holidaysCount.textContent = data.length > 0
+            ? `Офіційних свят у ${HOLIDAYS_YEAR} році: ${data.length}`
+            : `Свят на ${HOLIDAYS_YEAR} рік не знайдено`;
+    } catch (error) {
+        // Крок 8: користувачу - зрозумілий текст, розробнику - деталі в консолі
+        holidaysContainer.innerHTML = '';                // не показуємо застарілі картки
+        showHolidaysError(getErrorMessage(error));
+        console.error('Помилка завантаження свят:', error);
+    } finally {
+        setHolidaysLoading(false);                       // і за успіху, і за помилки
+    }
+}
+
+// Крок 10: повторний запит без перезавантаження сторінки
+reloadButton.addEventListener('click', loadHolidays);
+
+// Перше завантаження при відкритті сторінки
+loadHolidays();
